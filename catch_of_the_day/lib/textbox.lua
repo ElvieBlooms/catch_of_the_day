@@ -49,8 +49,23 @@ local function wrap(paragraph, cols)
   return lines
 end
 
--- Plain text (paragraphs separated by "\f") to Gen 1 text box codes.
+-- "gb" (Gen 1 and Gen 2) or "gba" (Gen 3, set by main.lua)
+M.style = "gb"
+
+-- Plain text (paragraphs separated by "\f") to text box codes.
+--
+-- Gen 3's message window wraps by pixel width and pages every two lines by
+-- itself, and reads "\f" as a new page; it has no "\v".  So there each
+-- paragraph goes through as one line of text.
 function M.box(text, cols)
+  if M.style == "gba" and not cols then
+    local out = {}
+    for paragraph in (tostring(text) .. "\f"):gmatch("(.-)\f") do
+      local flat = paragraph:gsub("%s+", " "):gsub("^ ", ""):gsub(" $", "")
+      if flat ~= "" then out[#out + 1] = flat end
+    end
+    return table.concat(out, "\f")
+  end
   cols = cols or M.COLUMNS
   local out = {}
   for paragraph in (tostring(text) .. "\f"):gmatch("(.-)\f") do

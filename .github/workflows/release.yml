@@ -44,10 +44,15 @@ jobs:
         working-directory: engine
         run: luajit "$GITHUB_WORKSPACE/tests/catch_of_the_day_gen2_test.lua" "$GITHUB_WORKSPACE"
 
+      - name: Test on FireRed
+        working-directory: engine
+        run: luajit "$GITHUB_WORKSPACE/tests/catch_of_the_day_gen3_test.lua" "$GITHUB_WORKSPACE"
+
       - name: Contest tests
         run: |
           luajit tests/contest_test.lua .
           luajit tests/johto_test.lua .
+          luajit tests/frlg_test.lua .
 
       - name: Validate
         working-directory: engine

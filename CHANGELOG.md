@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+FireRed and LeafGreen.
+
+**New**
+- Catch of the Day runs on FireRed and LeafGreen: the 24 Kanto swarms and
+  six Kanto contests on FireRed's maps, plus 12 Sevii Islands swarms and
+  seven Sevii contests (GHOST, SEVII DERBY, SEVII BUG, ICE, BERRY, FIGHTING,
+  KINDLE) that open once you're Champion.
+- SAFARI BALLs are the contest balls on FireRed. Other balls still work in
+  battle, but only SAFARI BALL catches are judged.
+- Swarm and contest POKéMON get the EVENT SHINY ODDS on FireRed too.
+
+**Changed**
+- Map ids are matched however the game spells them (FR_ROUTE_1, ROUTE1,
+  SEVII_...), so swarms and contests from other mods can use either.
+- Swarms on Gen 3 can be limited to `"frlg"` or `"rse"` in `games`.
+
 ## 0.1.0-beta.4
 
 **Renamed: Field Day is now Catch of the Day.**

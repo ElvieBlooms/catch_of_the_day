@@ -6,7 +6,11 @@ return function(mod, rng, calendar)
 
   local GAME_TOKEN = { [1] = "gen1", [2] = "gen2", [3] = "gen3" }
   local FAMILY = { frlg = 3, rse = 3 }
-  local DEFAULT_TERRAIN = { grass = true, indoor = true }
+  -- grass and indoor (Gen 1 and Gen 2), land (Gen 3)
+  local DEFAULT_TERRAIN = { grass = true, indoor = true, land = true }
+  local family = nil   -- "frlg" or "rse" on Gen 3
+
+  function S.setFamily(f) family = f end
 
   local entries = {}   -- every known swarm, built in and from other mods
   local byId = {}
@@ -37,7 +41,8 @@ return function(mod, rng, calendar)
   local function runsHere(entry)
     local gen = mod.generation or 1
     for _, token in ipairs(entry.games) do
-      if token == "all" or token == GAME_TOKEN[gen] or FAMILY[token] == gen then
+      if token == "all" or token == GAME_TOKEN[gen]
+         or (FAMILY[token] == gen and (family == nil or token == family)) then
         return true
       end
     end

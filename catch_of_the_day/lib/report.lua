@@ -12,6 +12,10 @@ return function(mod, swarms, contest, text)
   local NEWS_SPOTS = {
     [1] = { patterns = { "POKECENTER" }, exact = { REDS_HOUSE_1F = true } },
     [2] = { patterns = { "POKECENTER_1F" }, exact = { PLAYERS_HOUSE_1F = true } },
+    -- Gen 3 map keys (lib/mapkey.lua): no prefix, no underscores
+    [3] = { patterns = { "POKECENTER" }, exclude = { "2F" },
+            exact = { PLAYERSHOUSE1F = true, PALLETTOWNPLAYERSHOUSE1F = true,
+                      LITTLEROOTTOWNBRENDANSHOUSE1F = true, LITTLEROOTTOWNMAYSHOUSE1F = true } },
   }
 
   -- the region's notes about the games' own events ({ weekdays, text })
@@ -76,6 +80,9 @@ return function(mod, swarms, contest, text)
     local spots = NEWS_SPOTS[mod.generation or 1]
     if not spots or type(mapId) ~= "string" then return false end
     if spots.exact[mapId] then return true end
+    for _, x in ipairs(spots.exclude or {}) do
+      if mapId:find(x, 1, true) then return false end
+    end
     for _, p in ipairs(spots.patterns) do
       if mapId:find(p, 1, true) then return true end
     end
@@ -85,13 +92,18 @@ return function(mod, swarms, contest, text)
   -- ------- showing it
 
   -- From a menu: a text box pushed as a screen.
-  mod.content.screens:register(SCREEN, {
+  if (mod.generation or 1) <= 2 then mod.content.screens:register(SCREEN, {
     new = function(game)
       return mod.ui.TextBox.new(game, text.box(R.text()), nil)
     end,
-  })
+  }) end
 
   function R.open(game)
+    if (mod.generation or 1) == 3 then
+      -- Gen 3's TextBox is the game's own message window, opened directly
+      mod.ui.TextBox.new(game, text.box(R.text()), nil)
+      return
+    end
     mod.ui.push(game, SCREEN)
   end
 

@@ -1,8 +1,9 @@
 -- Catch of the Day: daily events for gen1recomp.
 --
--- Red, Blue and Yellow (regions/kanto.lua) and Gold, Silver and Crystal
--- (regions/johto.lua): daily swarms, contests and the ROUTE REPORT.  The
--- Gen 3 region comes next.
+-- Red, Blue and Yellow (regions/kanto.lua), Gold, Silver and Crystal
+-- (regions/johto.lua) and FireRed and LeafGreen (regions/frlg.lua): daily
+-- swarms, contests and the ROUTE REPORT.  Ruby, Sapphire and Emerald come
+-- next.
 --
 -- Other mods can add swarms through mod.find("catch_of_the_day").exports; see
 -- README.md, "For mod authors".
@@ -19,26 +20,63 @@ return function(mod)
     return chunk()
   end
 
+  local generation = mod.generation or 1
   local rng = include("lib/rng.lua")
   local calendar = include("lib/calendar.lua")
   local text = include("lib/textbox.lua")
-  local swarms = include("lib/swarms.lua")(mod, rng, calendar)
-  local contest = include("lib/contest.lua")(mod, rng, calendar, swarms, text)
-  local report = include("lib/report.lua")(mod, swarms, contest, text)
-  local crowd = include("lib/crowd.lua")(mod, rng, contest)
+  local maps = include("lib/mapkey.lua").new(generation)
+  if generation == 3 then text.style = "gba" end
+
+  -- The libraries see the mod through `env`, whose world speaks map keys
+  -- (lib/mapkey.lua).  On Gen 1 and Gen 2 that is mod.world unchanged.
+  -- The wrapper is made on first use: mod.world wants the live game.
+  local npcGraphics = {}
+  local worldWrapper, wrapped
+  local env = setmetatable({}, { __index = function(_, k)
+    if k == "world" then
+      local live = mod.world
+      if generation ~= 3 or live == nil then return live end
+      if wrapped ~= live then
+        worldWrapper, wrapped = maps.world(live, npcGraphics), live
+      end
+      return worldWrapper
+    end
+    return mod[k]
+  end })
+
+  local swarms = include("lib/swarms.lua")(env, rng, calendar)
+  local contest = include("lib/contest.lua")(env, rng, calendar, swarms, text)
+  local report = include("lib/report.lua")(env, swarms, contest, text)
+  local crowd = include("lib/crowd.lua")(env, rng, contest)
+
+  -- Gen 3 is two regions.  Ruby, Sapphire and Emerald are the games with a
+  -- secret base decorations registry; FireRed and LeafGreen have none.
+  local family = nil
+  if generation == 3 then
+    local ok, rse = pcall(function() return mod:supports("content", "decorations") end)
+    family = (ok and rse) and "rse" or "frlg"
+    swarms.setFamily(family)
+  end
 
   local REGIONS = {
     [1] = { file = "regions/kanto.lua", games = { "gen1" } },
     [2] = { file = "regions/johto.lua", games = { "gen2" } },
+    frlg = { file = "regions/frlg.lua", games = { "frlg" } },
   }
 
-  local region = REGIONS[mod.generation or 1]
+  local region = REGIONS[family or generation]
+  if generation == 3 and not region then
+    mod.log:info("no %s region yet: Catch of the Day is idle here", tostring(family))
+  end
   local regionData = region and include(region.file) or {}
+  for name, gfx in pairs(regionData.npcGraphics or {}) do npcGraphics[name] = gfx end
   for _, spec in ipairs(regionData.swarms or {}) do
     spec.source = "catch_of_the_day"
+    maps.keySwarm(spec)
     local ok, why = swarms.add(spec, region.games)
     if not ok then mod.log:warn("built-in swarm skipped: %s", tostring(why)) end
   end
+  for _, d in ipairs(regionData.contests or {}) do maps.keyContest(d) end
   contest.setup(regionData.contests, regionData.contestDefaults)
   report.setNotes(regionData.notes)
   swarms.setExclusion(contest.blocksSwarm)
@@ -70,7 +108,7 @@ return function(mod)
   end
   table.insert(optionRows, at, { key = "contest_hud", label = "CONTEST COUNTER",
                                  type = "toggle", default = true })
-  if (mod.generation or 1) >= 2 then
+  if generation >= 2 then
     -- after SWARM SHARE
     for i, row in ipairs(optionRows) do
       if row.key == "swarm_rate" then
@@ -91,6 +129,7 @@ return function(mod)
   end
 
   local markShinyChance   -- defined with the shiny hook below
+  local drawGbaCounter    -- defined with the counter below
 
   local function activeSwarm(mapId, terrain)
     if not mod.options:get("swarms") then return nil end
@@ -101,7 +140,7 @@ return function(mod)
     return nil
   end
 
-  -- ------- shiny swarms (Gold, Silver and Crystal; Gen 3 later)
+  -- ------- shiny swarms (Gold, Silver, Crystal and Gen 3)
   --
   -- A swarm or contest POKéMON gets better odds of being shiny.  The encounter only
   -- says which species and level it is; the game builds the POKéMON right
@@ -116,7 +155,7 @@ return function(mod)
   local SHINY_ODDS = { normal = nil, ["2048"] = 2048, ["1024"] = 1024,
                        ["512"] = 512, ["128"] = 128 }
   local shinyMark = nil
-  local hasShinies = (mod.generation or 1) >= 2
+  local hasShinies = generation >= 2
 
   markShinyChance = function(enc, source)
     if hasShinies and type(enc) == "table" then
@@ -159,9 +198,10 @@ return function(mod)
     -- encounters are left exactly as the game rolled them
     if ctx.kind == "contest" or ctx.kind == "script" then return enc end
     local random = ctx.rng or math.random
+    local mapId = maps.seen(ctx.mapId)
 
     -- during a contest, the venue holds only that contest's POKéMON
-    local cSpecies, cLevel = contest.encounter(ctx.mapId, random)
+    local cSpecies, cLevel = contest.encounter(mapId, random)
     if cSpecies then
       local out = {}
       for k, v in pairs(enc) do out[k] = v end
@@ -170,7 +210,7 @@ return function(mod)
       return out
     end
 
-    local swarm = activeSwarm(ctx.mapId, ctx.terrain)
+    local swarm = activeSwarm(mapId, ctx.terrain)
     if not swarm then return enc end
     if random() >= rate() then
       if enc.species == swarm.species then markShinyChance(enc, "swarm") end
@@ -193,9 +233,10 @@ return function(mod)
   mod.hooks:wrap("encounter.table", function(next, dist, ctx)
     dist = next(dist, ctx)
     if type(dist) ~= "table" or type(ctx) ~= "table" then return dist end
-    local contestDist = contest.distribution(ctx.mapId)
+    local mapId = maps.key(ctx.mapId)
+    local contestDist = contest.distribution(mapId)
     if contestDist then return contestDist end
-    local swarm = activeSwarm(ctx.mapId, ctx.terrain)
+    local swarm = activeSwarm(mapId, ctx.terrain)
     if not swarm then return dist end
     local total = 0
     for _, w in pairs(dist) do total = total + w end
@@ -210,7 +251,7 @@ return function(mod)
   -- The Fishing Derby: in the venue, every cast bites and the bite is a
   -- derby POKéMON, whatever the rod
   mod.hooks:wrap("encounter.fishing", function(next, rod, mapId, candidates, ...)
-    local species, level = contest.fishing(mapId, math.random)
+    local species, level = contest.fishing(maps.seen(mapId), math.random)
     if species then
       local bite = { species = species, level = level }
       markShinyChance(bite, "contest")
@@ -231,8 +272,9 @@ return function(mod)
   end)
 
   -- a ROUTE REPORT row on the POKéMON CENTER PC (LOG OFF stays last: the
-  -- engine adds it after this hook)
-  mod.hooks:wrap("ui.pc.items", function(next, game, items)
+  -- engine adds it after this hook).  Gen 3 has no PC menu hook.
+  local hasPcRow = generation <= 2
+  if hasPcRow then mod.hooks:wrap("ui.pc.items", function(next, game, items)
     local out = next(game, items)
     if type(out) ~= "table" or mod.options:get("news_pc") == false then return out end
     out[#out + 1] = {
@@ -240,7 +282,7 @@ return function(mod)
       onSelect = function() report.open(game) end,
     }
     return out
-  end)
+  end) end
 
   -- Bulletins wait for the player's first step on the new map, so they never
   -- land mid-warp, and they back off while a story script is running.
@@ -256,8 +298,12 @@ return function(mod)
     end
   end
 
-  mod.events:on("map.entered", function(ev)
-    if type(ev) ~= "table" or type(ev.mapId) ~= "string" then return end
+  mod.events:on("map.entered", function(raw)
+    if type(raw) ~= "table" or type(raw.mapId) ~= "string" then return end
+    -- the libraries compare map keys (lib/mapkey.lua)
+    local ev = {}
+    for k, v in pairs(raw) do ev[k] = v end
+    ev.mapId, ev.fromMapId = maps.seen(raw.mapId), maps.key(raw.fromMapId)
     swarms.noteVisit(ev.mapId)
     contest.spawnOfficer(ev.mapId)
     contest.onMapEntered(ev)
@@ -295,21 +341,26 @@ return function(mod)
   mod.events:on("battle.ball_thrown", function(ev) contest.onBallThrown(ev) end)
   mod.events:on("battle.ended", function() contest.onBattleEnded() end)
 
-  -- only contest balls in the contest area: refuse others with a message
-  mod.content.screens:register("CatchOfTheDayContestRule", {
-    new = function(game, message)
-      return mod.ui.TextBox.new(game, text.box(message), nil)
-    end,
-  })
-  mod.hooks:wrap("item.use", function(next, game, battle, id, ...)
-    local refusal = contest.ballRefusal(id, battle ~= nil)
-    if refusal then
-      -- not calling next claims the use, so nothing is spent
-      pcall(mod.ui.push, game, "CatchOfTheDayContestRule", refusal)
-      return nil
-    end
-    return next(game, battle, id, ...)
-  end)
+  -- only contest balls in the contest area: refuse others with a message.
+  -- (Gen 3 battles don't send ball throws through item.use, so there the
+  -- contests use ballRule "count" instead: other balls work, but only
+  -- catches with the contest's balls are judged.)
+  if generation <= 2 then
+    mod.content.screens:register("CatchOfTheDayContestRule", {
+      new = function(game, message)
+        return mod.ui.TextBox.new(game, text.box(message), nil)
+      end,
+    })
+    mod.hooks:wrap("item.use", function(next, game, battle, id, ...)
+      local refusal = contest.ballRefusal(id, battle ~= nil)
+      if refusal then
+        -- not calling next claims the use, so nothing is spent
+        pcall(mod.ui.push, game, "CatchOfTheDayContestRule", refusal)
+        return nil
+      end
+      return next(game, battle, id, ...)
+    end)
+  end
 
   -- the counter in the bottom-right corner while a contest runs, drawn in
   -- Game Boy pixels over the finished frame, only while the overworld is
@@ -321,10 +372,37 @@ return function(mod)
     local stack = game and game.stack
     local ok, top = pcall(function() return stack and stack.top and stack:top() end)
     if not ok then return false end
-    if (mod.generation or 1) == 1 then return top ~= nil and top.isOverworld == true end
+    if generation == 1 then return top ~= nil and top.isOverworld == true end
+    if generation == 3 then
+      -- the Gen 3 shell says what kind of screen is up: no menu, no battle
+      local okC, kind = pcall(function() return game:speedCategory() end)
+      return okC and kind == "overworld" and not contest.scriptRunning()
+    end
     if top ~= nil then return false end
-    local world = mod.world:overworld()
-    return world ~= nil and world.textbox == nil and world.choicebox == nil
+    local ow = mod.world:overworld()
+    return ow ~= nil and ow.textbox == nil and ow.choicebox == nil
+  end
+
+  -- Gen 3: the Game Boy font isn't loaded there, so the counter is a plain
+  -- box in GBA pixels (240 x 160) with LÖVE's own font, bottom right.
+  local gbaFont
+  function drawGbaCounter(info, viewport)
+    local g = love.graphics
+    gbaFont = gbaFont or g.newFont(8)
+    local w, h = 64, 26
+    local x, y = 240 - w - 4, 160 - h - 4
+    g.push("all")
+    g.translate(viewport.gameX or 0, viewport.gameY or 0)
+    g.scale((viewport.gameWidth or 240) / 240, (viewport.gameHeight or 160) / 160)
+    g.setColor(1, 1, 1, 0.92)
+    g.rectangle("fill", x, y, w, h, 3, 3)
+    g.setColor(0.25, 0.25, 0.3, 1)
+    g.setLineWidth(1)
+    g.rectangle("line", x + 0.5, y + 0.5, w - 1, h - 1, 3, 3)
+    g.setFont(gbaFont)
+    g.print(("BALLS x%d"):format(info.balls), x + 6, y + 3)
+    g.printf(info.time, x, y + 14, w - 6, "right")
+    g.pop()
   end
 
   mod.hooks:wrap("render.hud", function(next, game, viewport)
@@ -332,6 +410,10 @@ return function(mod)
     local info = mod.options:get("contest_hud") ~= false and contest.hud()
     if not info or type(viewport) ~= "table" then return result end
     if not overworldShowing(game) then return result end
+    if generation == 3 then
+      pcall(drawGbaCounter, info, viewport)
+      return result
+    end
     local Font = mod.ui.Font
     local g = love.graphics
     g.push("all")
@@ -364,6 +446,11 @@ return function(mod)
   -- addSwarm{ map, species, levels = { lo, hi }, games = { "gen1" },
   --           weight?, terrain?, mapName?, early?, id? } -> entry | nil, reason
   mod.exports.addSwarm = function(spec)
+    if type(spec) == "table" and generation == 3 then
+      local copy = {}
+      for k, v in pairs(spec) do copy[k] = v end
+      spec = maps.keySwarm(copy)
+    end
     local entry, why = swarms.add(spec, nil)
     if not entry then return nil, why end
     local out = {}

@@ -55,6 +55,7 @@ return function(mod, rng, calendar, swarms, text)
     d.minutes = d.minutes or shared.minutes or 20
     d.balls = d.balls or shared.balls
     d.progressFlags = d.progressFlags or shared.progressFlags
+    d.ballRule = d.ballRule or shared.ballRule   -- "refuse" (default) or "count"
     d.maps = d.maps or { d.map }
     d.map = d.map or d.maps[1]
     d.method = d.method or "walk"   -- "walk", "fishing" or "any"
@@ -239,15 +240,25 @@ return function(mod, rng, calendar, swarms, text)
 
   -- ------- running scripts when the overworld is free
 
+  local running = false
   local function flush()
     local item = pending[1]
     if not item then return end
     local ok = mod.world:queueScript(item.rows, {
       onDone = function(done, reason)
+        running = false
         if item.onDone then item.onDone(done, reason) end
       end,
     })
-    if ok then table.remove(pending, 1) end
+    if ok then
+      running = true
+      table.remove(pending, 1)
+    end
+  end
+
+  -- one of our scripts is on screen (Gen 3 hides the counter behind it)
+  function C.scriptRunning()
+    return running
   end
 
   -- every line the player reads goes through text.box, so it pages like
@@ -396,6 +407,16 @@ return function(mod, rng, calendar, swarms, text)
       { "show_text", "OK. Come back if you change your mind!" },
       { "label", "done" },
     }
+    if d.ballRule == "count" then
+      -- after set_flag: only catches with the contest's balls are judged
+      for i, r in ipairs(more) do
+        if r[1] == "set_flag" then
+          table.insert(more, i + 1, { "show_text",
+            ("Only POKéMON caught with %ss count for the contest!"):format(ballName) })
+          break
+        end
+      end
+    end
     for _, r in ipairs(more) do rows[#rows + 1] = r end
     queue(rows, function()
       local ok, joined = pcall(mod.world.getFlag, mod.world, JOIN_FLAG)
@@ -486,6 +507,11 @@ return function(mod, rng, calendar, swarms, text)
     if not s or type(ev) ~= "table" then return end
     local here = mod.world:current()
     if not here or not d.venue[here.mapId] then return end
+    -- Where the game gives no way to refuse other balls in battle (Gen 3),
+    -- only catches made with the contest's balls count.
+    if d.ballRule == "count" and ev.ball ~= nil and ev.ball ~= d.balls.item then
+      return
+    end
     local mon = type(ev.mon) == "table" and ev.mon or {}
     local species = ev.species or mon.species
     if type(species) ~= "string" then return end
@@ -743,7 +769,11 @@ return function(mod, rng, calendar, swarms, text)
                           -- Gold, Silver and Crystal's APRICORN balls
                           LEVEL_BALL = true, LURE_BALL = true, MOON_BALL = true,
                           FRIEND_BALL = true, FAST_BALL = true, HEAVY_BALL = true,
-                          LOVE_BALL = true }
+                          LOVE_BALL = true,
+                          -- Gen 3
+                          NET_BALL = true, DIVE_BALL = true, NEST_BALL = true,
+                          REPEAT_BALL = true, TIMER_BALL = true, LUXURY_BALL = true,
+                          PREMIER_BALL = true }
 
   local function isBall(id)
     if VANILLA_BALLS[id] then return true end

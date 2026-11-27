@@ -5,7 +5,8 @@ there's a contest somewhere nearby, and the **ROUTE REPORT** tells you
 what's on.
 
 **This version:** swarms, contests and the ROUTE REPORT on Red, Blue and
-Yellow, and on Gold, Silver and Crystal. The Gen 3 games are planned.
+Yellow, on Gold, Silver and Crystal, and on FireRed and LeafGreen. Ruby,
+Sapphire and Emerald are planned.
 
 ## How it plays
 
@@ -122,6 +123,42 @@ The same swarms, contests and ROUTE REPORT, across Johto and Kanto.
   in any POKéMON CENTER or your house.
 - The day of the week comes from your device's clock for now, not the
   game's own clock.
+
+## FireRed and LeafGreen
+
+The Kanto swarms and contests from Red, Blue and Yellow, on FireRed's maps,
+plus the Sevii Islands once you're Champion.
+
+- **Swarms:** the 24 Kanto swarms, and 12 more on the Sevii Islands after the
+  Elite Four, mostly Johto POKéMON (SLUGMA, MAREEP, HOUNDOUR, SMEARGLE in the
+  ALTERING CAVE, SKARMORY and others).
+- **Contests:** the six Kanto contests, and seven Sevii contests that open
+  once you're Champion. On those days there are two, and you pick one.
+  Officers stand in the POKéMON CENTER nearest the venue.
+- **SAFARI BALLs** are the contest balls. FireRed gives no way to refuse other
+  balls in battle, so they still work, but only POKéMON caught with SAFARI
+  BALLs are judged. The officer tells you when you sign up.
+
+| Day | Kanto | Sevii Islands (Champion) |
+|---|---|---|
+| Sunday | ELECTRIC CONTEST, POWER PLANT | GHOST CONTEST, LOST CAVE |
+| Monday | FISHING DERBY, VERMILION CITY (needs a rod) | SEVII DERBY, FIVE ISLAND waters (needs a rod) |
+| Tuesday | BUG-CATCHING CONTEST, VIRIDIAN FOREST | SEVII BUG CONTEST, PATTERN BUSH |
+| Wednesday | ROCK CONTEST, MT. MOON | ICE CONTEST, ICEFALL CAVE |
+| Thursday | FIRE CONTEST, ROUTES 7 and 8 | BERRY CONTEST, BERRY FOREST and BOND BRIDGE |
+| Friday | PLANT CONTEST, ROUTES 24 and 25 | FIGHTING CONTEST, SEVAULT CANYON |
+| Saturday | BUG-CATCHING CONTEST, VIRIDIAN FOREST | KINDLE CONTEST, KINDLE ROAD and MT. EMBER |
+
+- **Rare catches** (about 1 in 100) on the Sevii Islands include the Johto
+  starters, TORCHIC, BLAZIKEN, BRELOOM, ESPEON and UMBREON. The Sevii
+  contests also mix in a few Hoenn POKéMON that FireRed can't otherwise
+  catch, such as SHUPPET, SNORUNT, MAKUHITA and TORKOAL.
+- **Shiny odds** for swarm and contest POKéMON work the same as on Gold,
+  Silver and Crystal (EVENT SHINY ODDS).
+- The **ROUTE REPORT** is in the start menu, and the daily bulletin comes on
+  in POKéMON CENTERs and your house. FireRed has no PC menu row for it.
+- Ruby, Sapphire and Emerald are next. Until then, Catch of the Day does
+  nothing in those games.
 
 ## The ROUTE REPORT
 
