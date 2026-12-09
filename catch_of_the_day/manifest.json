@@ -1,7 +1,7 @@
 {
   "id": "catch_of_the_day",
   "name": "Catch of the Day",
-  "version": "0.1.0-beta.4",
+  "version": "0.1.0-beta.5",
   "github": "ElvieBlooms/catch_of_the_day",
   "api": 3,
   "entry": "main.lua",

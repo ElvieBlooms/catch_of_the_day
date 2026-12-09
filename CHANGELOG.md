@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-beta.5
 
 FireRed and LeafGreen, and Ruby, Sapphire and Emerald.
 
