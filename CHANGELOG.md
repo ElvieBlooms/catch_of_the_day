@@ -1,8 +1,15 @@
 # Changelog
 
-## 0.1.0-beta.5
+## 1.0.0
 
-FireRed and LeafGreen, and Ruby, Sapphire and Emerald.
+The first full release for Red, Blue, Yellow, Gold, Silver and Crystal.
+
+**Gen 3 is still in beta.** FireRed, LeafGreen, Ruby, Sapphire and Emerald
+are included and covered by the tests, but they haven't had much play yet.
+Expect rough edges there (NPC spots, the ball counter, text), and please open
+an issue with a screenshot if something looks wrong.
+
+New since 0.1.0-beta.4: FireRed and LeafGreen, and Ruby, Sapphire and Emerald.
 
 **New in Hoenn**
 - Catch of the Day runs on Ruby, Sapphire and Emerald: 20 swarms and ten

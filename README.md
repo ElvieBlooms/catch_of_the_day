@@ -4,9 +4,11 @@ Daily events for gen1recomp. Every day a different POKéMON swarms one route,
 there's a contest somewhere nearby, and the **ROUTE REPORT** tells you
 what's on.
 
-**Open beta:** Catch of the Day is in public testing. If something looks wrong
-(an NPC in a strange spot, text that reads oddly, a contest that's too easy
-or too hard), please open an issue, with a screenshot if you can.
+**Gen 3 is in beta:** Red, Blue, Yellow, Gold, Silver and Crystal are fully
+released. FireRed, LeafGreen, Ruby, Sapphire and Emerald are still being
+tested. If something looks wrong (an NPC in a strange spot, text that reads
+oddly, a contest that's too easy or too hard), please open an issue, with a
+screenshot if you can.
 
 **This version:** swarms, contests and the ROUTE REPORT on all the games:
 Red, Blue and Yellow, Gold, Silver and Crystal, FireRed and LeafGreen, and
