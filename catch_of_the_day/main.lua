@@ -1,9 +1,9 @@
 -- Catch of the Day: daily events for gen1recomp.
 --
 -- Red, Blue and Yellow (regions/kanto.lua), Gold, Silver and Crystal
--- (regions/johto.lua) and FireRed and LeafGreen (regions/frlg.lua): daily
--- swarms, contests and the ROUTE REPORT.  Ruby, Sapphire and Emerald come
--- next.
+-- (regions/johto.lua), FireRed and LeafGreen (regions/frlg.lua) and Ruby,
+-- Sapphire and Emerald (regions/rse.lua): daily swarms, contests (hunts in
+-- Hoenn) and the ROUTE REPORT.
 --
 -- Other mods can add swarms through mod.find("catch_of_the_day").exports; see
 -- README.md, "For mod authors".
@@ -62,6 +62,7 @@ return function(mod)
     [1] = { file = "regions/kanto.lua", games = { "gen1" } },
     [2] = { file = "regions/johto.lua", games = { "gen2" } },
     frlg = { file = "regions/frlg.lua", games = { "frlg" } },
+    rse = { file = "regions/rse.lua", games = { "rse" } },
   }
 
   local region = REGIONS[family or generation]

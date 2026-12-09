@@ -15,7 +15,8 @@
   "games": [
     "gen1",
     "gen2",
-    "frlg"
+    "frlg",
+    "rse"
   ],
   "experimental": false,
   "description": "Daily events for your adventure. A different POKéMON swarms a route every day, contests run through the week, and the ROUTE REPORT tells you where. Other mods can add their own swarms."

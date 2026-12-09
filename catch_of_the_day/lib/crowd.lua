@@ -28,8 +28,8 @@ return function(mod, rng, contest)
     "I came fourth last time. Not today!",
     "Is this your first contest? Good luck!",
     "My POKéMON is cheering me on from its BALL.",
-    "I only have a few PARK BALLs left...",
-    "The officer says the judges love a healthy catch.",
+    "I've only got a few balls left...",
+    "The judges love a healthy catch, I hear.",
   }
 
   local placed = {}       -- mapId -> { npc ids }
@@ -160,6 +160,10 @@ return function(mod, rng, contest)
     end
     local line = pool[deck.order[deck.next]]
     deck.next = deck.next + 1
+    -- the shared lines say "contest"; Hoenn calls them hunts
+    if d.word and d.word ~= "contest" and type(line) == "string" then
+      line = line:gsub("contest", d.word)
+    end
     return line
   end
 

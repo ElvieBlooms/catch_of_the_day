@@ -2,9 +2,18 @@
 
 ## Unreleased
 
-FireRed and LeafGreen.
+FireRed and LeafGreen, and Ruby, Sapphire and Emerald.
 
-**New**
+**New in Hoenn**
+- Catch of the Day runs on Ruby, Sapphire and Emerald: 20 swarms and ten
+  HUNTS (BUG, FISHING DERBY, ROCK, FIRE, GHOST, ELECTRIC, GROUND, and
+  DRAGON, ICE and STEEL once you're Champion). Hoenn calls them hunts
+  because its CONTEST HALLs already use the word.
+- Hunt hosts are ROUTE REPORT reporters. SAFARI BALLs and the ball rule
+  work as on FireRed.
+- The games' own TV mass outbreaks are left alone.
+
+**New in FireRed and LeafGreen**
 - Catch of the Day runs on FireRed and LeafGreen: the 24 Kanto swarms and
   six Kanto contests on FireRed's maps, plus 12 Sevii Islands swarms and
   seven Sevii contests (GHOST, SEVII DERBY, SEVII BUG, ICE, BERRY, FIGHTING,
@@ -14,6 +23,8 @@ FireRed and LeafGreen.
 - Swarm and contest POKéMON get the EVENT SHINY ODDS on FireRed too.
 
 **Changed**
+- Two contestant lines no longer mention PARK BALLs or the officer, so they
+  fit every game.
 - Map ids are matched however the game spells them (FR_ROUTE_1, ROUTE1,
   SEVII_...), so swarms and contests from other mods can use either.
 - Swarms on Gen 3 can be limited to `"frlg"` or `"rse"` in `games`.

@@ -56,6 +56,9 @@ return function(mod, rng, calendar, swarms, text)
     d.balls = d.balls or shared.balls
     d.progressFlags = d.progressFlags or shared.progressFlags
     d.ballRule = d.ballRule or shared.ballRule   -- "refuse" (default) or "count"
+    -- what the officer calls it: "contest", or "hunt" in Hoenn, where the
+    -- CONTEST HALLs already use the word
+    d.word = d.word or shared.word or "contest"
     d.maps = d.maps or { d.map }
     d.map = d.map or d.maps[1]
     d.method = d.method or "walk"   -- "walk", "fishing" or "any"
@@ -396,7 +399,7 @@ return function(mod, rng, calendar, swarms, text)
       { "ask", ("It's the %s! %s within %d minutes. Want to enter?")
           :format(d.name, d.intro, d.minutes) },
       { "jump_if_false", "no" },
-      { "show_text", ("Here are %d %ss for the contest. You keep everything you catch, and your best one gets judged.")
+      { "show_text", ("Here are %d %ss for the " .. d.word .. ". You keep everything you catch, and your best one gets judged.")
           :format(balls.count, ballName) },
       { "give_item", balls.item, balls.count },
       { "set_flag", JOIN_FLAG },
@@ -412,7 +415,7 @@ return function(mod, rng, calendar, swarms, text)
       for i, r in ipairs(more) do
         if r[1] == "set_flag" then
           table.insert(more, i + 1, { "show_text",
-            ("Only POKéMON caught with %ss count for the contest!"):format(ballName) })
+            ("Only POKéMON caught with %ss count for the " .. d.word .. "!"):format(ballName) })
           break
         end
       end
@@ -670,7 +673,7 @@ return function(mod, rng, calendar, swarms, text)
 
     local prize = C.prizeFor(r.placing, s.day, d)
     if not r.placing then
-      rows[#rows + 1] = { "show_text", "You didn't catch anything this time. Better luck next contest!" }
+      rows[#rows + 1] = { "show_text", "You didn't catch anything this time. Better luck next " .. d.word .. "!" }
     elseif r.placing <= 3 then
       rows[#rows + 1] = { "show_text", "Congratulations! Here's your prize!" }
     else
@@ -690,7 +693,7 @@ return function(mod, rng, calendar, swarms, text)
     local back = rideBack(d)
     if inVenue and not d.returnTo and back and here.mapId ~= back.map then
       rows[#rows + 1] = { "ask", ("Would you like a ride back to the %s?")
-        :format(d.signUpAt or "contest desk") }
+        :format(d.signUpAt or (d.word .. " desk")) }
       rows[#rows + 1] = { "jump_if_false", "stay" }
       rows[#rows + 1] = { "warp", back.map, back.x, back.y, back.facing }
       rows[#rows + 1] = { "label", "stay" }
@@ -720,7 +723,7 @@ return function(mod, rng, calendar, swarms, text)
         pages[#pages + 1] = ("Today's %s is over. Thanks to everyone who entered!"):format(d.name)
       else
         pages[#pages + 1] = ("It's %s day! %s Sign up at the %s!")
-          :format(d.name, d.report or "", d.signUpAt or "contest desk")
+          :format(d.name, d.report or "", d.signUpAt or (d.word .. " desk"))
       end
     end
     return pages

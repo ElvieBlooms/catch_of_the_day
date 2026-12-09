@@ -8,9 +8,9 @@ what's on.
 (an NPC in a strange spot, text that reads oddly, a contest that's too easy
 or too hard), please open an issue, with a screenshot if you can.
 
-**This version:** swarms, contests and the ROUTE REPORT on Red, Blue and
-Yellow, on Gold, Silver and Crystal, and on FireRed and LeafGreen. Ruby,
-Sapphire and Emerald are planned.
+**This version:** swarms, contests and the ROUTE REPORT on all the games:
+Red, Blue and Yellow, Gold, Silver and Crystal, FireRed and LeafGreen, and
+Ruby, Sapphire and Emerald.
 
 ## How it plays
 
@@ -161,8 +161,34 @@ plus the Sevii Islands once you're Champion.
   Silver and Crystal (EVENT SHINY ODDS).
 - The **ROUTE REPORT** is in the start menu, and the daily bulletin comes on
   in POKéMON CENTERs and your house. FireRed has no PC menu row for it.
-- Ruby, Sapphire and Emerald are next. Until then, Catch of the Day does
-  nothing in those games.
+
+## Ruby, Sapphire and Emerald
+
+Hoenn already has POKéMON CONTESTS, so here the catching events are
+**HUNTS** (the FISHING DERBY keeps its name).
+
+- **Swarms:** 15 Hoenn swarms, many of them POKéMON your version can't
+  otherwise find (ROSELIA, LUNATONE, ZANGOOSE, SEVIPER, CASTFORM and
+  others), and 5 more once you're Champion (EEVEE, LARVITAR, DRATINI, LAPRAS,
+  SNORLAX). The games' own TV mass outbreaks are left alone and never share
+  a route with Catch of the Day's.
+- **Hunts:** one every day, and three more once you're Champion. Hosts (a
+  ROUTE REPORT reporter) stand in the POKéMON CENTER nearest the venue.
+  SAFARI BALLs and the ball rule work as on FireRed.
+
+| Day | Hunt | After the Elite Four |
+|---|---|---|
+| Sunday | BUG HUNT, PETALBURG WOODS | DRAGON HUNT, METEOR FALLS |
+| Monday | FISHING DERBY, ROUTES 118 and 119 (needs a rod) | |
+| Tuesday | ROCK HUNT, GRANITE CAVE | |
+| Wednesday | FIRE HUNT, ROUTE 112 and FIERY PATH | ICE HUNT, SHOAL CAVE |
+| Thursday | GHOST HUNT, MT. PYRE | |
+| Friday | ELECTRIC HUNT, ROUTE 110 and NEW MAUVILLE | |
+| Saturday | GROUND HUNT, ROUTE 111 desert | STEEL HUNT, VICTORY ROAD |
+
+- **Rare catches** (about 1 in 100): the Kanto and Johto starters, EEVEE's
+  evolutions, LILEEP, ANORITH and LARVITAR, FEEBAS and MILOTIC at the
+  derby, SCIZOR, METAGROSS and others.
 
 ## The ROUTE REPORT
 
@@ -279,12 +305,14 @@ luajit /path/to/catch_of_the_day-repo/tests/catch_of_the_day_gen3_test.lua /path
 
 The contest tests need no engine. They run the contests against a fake mod
 object and play the officers' dialogue themselves, one each for Red, Blue
-and Yellow, for Gold, Silver and Crystal, and for FireRed and LeafGreen:
+and Yellow, for Gold, Silver and Crystal, for FireRed and LeafGreen, and
+for Ruby, Sapphire and Emerald:
 
 ```
 luajit tests/contest_test.lua .
 luajit tests/johto_test.lua .
 luajit tests/frlg_test.lua .
+luajit tests/rse_test.lua .
 ```
 
 Package with the engine's modkit:
